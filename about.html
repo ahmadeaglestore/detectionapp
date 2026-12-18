@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-root="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How the AI Works – AgriHealth AI</title>
+<meta name="description" content="EfficientNet-B0 deep learning model running on-device for mango and sugarcane disease detection.">
+<meta name="theme-color" content="#0b3b2c">
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="wrap topbar-inner">
+  <a class="brand" href="index.html"><img src="images/icon-192.png" alt="" width="34" height="34"><span>AgriHealth <b>AI</b></span></a>
+  <nav class="top-nav" aria-label="Main"><a href="index.html">Home</a><a href="detect.html">Check Leaf</a><a href="diseases.html">Diseases</a><a href="about.html" aria-current="page">About AI</a></nav>
+  <button class="btn-install" id="btn-install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install App</button>
+</div></header>
+<main id="main">
+
+<section class="page-head"><div class="wrap">
+  <span class="crumbs"><a href="index.html">Home</a> / About the AI</span>
+  <h1>How the AI works</h1>
+  <p>A convolutional neural network trained with transfer learning, running fully on the device with ONNX Runtime – no server, no API.</p>
+</div></section>
+<div class="wrap" style="display:grid;gap:16px;padding:20px 0 30px">
+  <div class="card">
+    <h2>Model at a glance</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Item</th><th>Detail</th></tr>
+      <tr><td>Architecture</td><td>EfficientNet-B0 (CNN, ImageNet pre-trained, <code>timm efficientnet_b0.ra_in1k</code>)</td></tr>
+      <tr><td>Method</td><td>Transfer learning / fine-tuning in PyTorch on Kaggle</td></tr>
+      <tr><td>Input</td><td>256 × 256 RGB photo, ImageNet normalisation</td></tr>
+      <tr><td>Output</td><td>150 classes (17 crops + a “not a leaf” class); this app uses the 18 mango and sugarcane classes</td></tr>
+      <tr><td>Calibration</td><td>Temperature scaling (T = 0.758) so the confidence % is realistic</td></tr>
+      <tr><td>Explainability</td><td>Class Activation Map (Grad-CAM) heatmap showing where the model looked</td></tr>
+      <tr><td>Runtime</td><td>ONNX model (16 MB) + ONNX Runtime Web (WebAssembly) inside the browser/app</td></tr>
+      <tr><td>Speed</td><td>About 0.1–0.5 second per photo on a normal phone</td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>Test accuracy</h2>
+    <p class="muted">Measured on photos the model never saw during training.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Crop</th><th>Test photos</th><th>Accuracy</th></tr>
+      <tr><td>Mango</td><td>558</td><td><b>100%</b></td></tr>
+      <tr><td>Sugarcane</td><td>656</td><td><b>97.9%</b></td></tr>
+      <tr><td>“Not a leaf” photos rejected</td><td>–</td><td><b>93.1%</b></td></tr>
+    </table></div>
+    <p class="small muted" style="margin:12px 0 0">Real field photos with bad light or blur can score lower, so the app warns “Not sure” when confidence is under 50%.</p>
+  </div>
+  <div class="card">
+    <h2>What happens when you press “Check”</h2>
+    <div class="pipeline">
+      <div><b>Resize</b>The photo is resized to 256×256 with the same bilinear method used in training.</div>
+      <div><b>Normalise</b>Pixel values are scaled with the ImageNet mean and standard deviation.</div>
+      <div><b>CNN features</b>EfficientNet-B0 turns the image into 1,280 feature maps (8×8).</div>
+      <div><b>Classify</b>Global average pooling + a linear layer give a score for each class.</div>
+      <div><b>Calibrate</b>Scores ÷ temperature, then softmax → probabilities.</div>
+      <div><b>Check the photo</b>If “not a leaf” is above 50%, the app asks for a better photo.</div>
+      <div><b>Pick the answer</b>Only the chosen crop's classes are compared; top 3 are shown.</div>
+      <div><b>Heatmap</b>Feature maps weighted by the winning class → Grad-CAM heatmap over the photo.</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><h2>Mango classes (8)</h2><div class="table-wrap"><table><tr><th>Class</th><th>Type</th></tr><tr><td>Mango Anthracnose</td><td>Fungal</td></tr><tr><td>Bacterial Canker (Black Spot) of Mango</td><td>Bacterial</td></tr><tr><td>Mango Leaf-cutting Weevil</td><td>Insect pest</td></tr><tr><td>Dieback of Mango</td><td>Fungal</td></tr><tr><td>Mango Gall Midges (Leaf Gall and Flower Midge)</td><td>Insect pest</td></tr><tr><td>Powdery Mildew of Mango</td><td>Fungal</td></tr><tr><td>Sooty Mould</td><td>Fungal (grows on insect honeydew)</td></tr><tr><td>Healthy Mango Leaf</td><td>No disease found</td></tr></table></div></div>
+    <div class="card"><h2>Sugarcane classes (10)</h2><div class="table-wrap"><table><tr><th>Class</th><th>Type</th></tr><tr><td>Banded Chlorosis of Sugarcane (Cold Injury)</td><td>Cold injury (not infectious)</td></tr><tr><td>Brown Spot of Sugarcane</td><td>Fungal</td></tr><tr><td>Grassy Shoot Disease of Sugarcane</td><td>Phytoplasma (bacteria-like)</td></tr><tr><td>Pokkah Boeng (Top Twist) of Sugarcane</td><td>Fungal</td></tr><tr><td>Rust of Sugarcane (Brown and Orange Rust)</td><td>Fungal</td></tr><tr><td>Sett Rot (Pineapple Disease) of Sugarcane</td><td>Fungal</td></tr><tr><td>Whip Smut of Sugarcane</td><td>Fungal</td></tr><tr><td>Mosaic of Sugarcane</td><td>Viral</td></tr><tr><td>Yellow Leaf Disease of Sugarcane</td><td>Viral</td></tr><tr><td>Healthy Sugarcane Leaf</td><td>No disease found</td></tr></table></div></div>
+  </div>
+  <div class="card">
+    <h2>Training data</h2>
+    <p>The full model was trained on 27 public datasets (mostly from Project-AgML on Hugging Face). The mango and sugarcane classes come from:</p>
+    <ul class="list">
+      <li>Mango Leaf Disease dataset (Project-AgML, based on MangoLeafBD from Bangladesh – Ahmed et al., Data in Brief 2023) – 8 classes</li>
+      <li>Sugarcane Leaf Disease dataset (Project-AgML) – 6,748 sugarcane leaf photos, CC BY 4.0</li>
+      <li>mini-ImageNet – non-leaf photos for the “not a leaf” class</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Privacy</h2>
+    <p style="margin:0">Photos are processed only on your device. Nothing is uploaded, saved or shared. After the first visit the app works without internet.</p>
+  </div>
+</div>
+</main>
+<footer class="footer"><div class="wrap footer-inner">
+  <span>© 2026 AgriHealth AI · University ML project by Abdul Rehman</span>
+  <span>Guidance only – always confirm with your local agriculture officer.</span>
+</div></footer>
+<nav class="tabbar" aria-label="App"><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Home</a><a href="detect.html" class="tab-scan"><span class="scan-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg></span>Check</a><a href="diseases.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6"/></svg>Diseases</a><a href="about.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About</a></nav>
+<div class="install" id="install" role="dialog" aria-label="Install app"><p><strong>Install AgriHealth AI</strong><br>Use it like an app, even offline.</p><button class="no" type="button">Later</button><button class="yes" type="button">Install</button></div>
+<div class="modal" id="install-help" hidden><div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ih-title">
+  <h2 id="ih-title">Install AgriHealth AI</h2>
+  <div id="ih-apk" hidden><a class="btn btn-mango btn-full" href="app/AgriHealth-AI.apk" download>Download Android app (APK)</a><p class="small muted" style="margin:8px 0 14px">After download, open the file and allow “Install unknown apps”.</p></div>
+  <p><b>Android (Chrome):</b> tap the menu <b>⋮</b> at the top right → <b>Install app</b> or <b>Add to Home screen</b>.</p>
+  <p><b>iPhone (Safari):</b> tap <b>Share</b> → <b>Add to Home Screen</b>.</p>
+  <button class="btn btn-primary btn-full" type="button" id="ih-close">OK</button>
+</div></div>
+<script src="js/app.js"></script>
+</body>
+</html>
