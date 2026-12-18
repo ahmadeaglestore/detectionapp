@@ -185,8 +185,14 @@
       }
 
       // keep only the chosen crop's classes and re-normalise
-      var list = META.crops[crop], total = 0;
+      var list = META.crops[crop], total = 0, other = 0, otherCrop = null;
       list.forEach(function (e) { total += probs[e.index]; });
+      Object.keys(META.crops).forEach(function (c) {
+        if (c === crop) return;
+        var m = 0;
+        META.crops[c].forEach(function (e) { m += probs[e.index]; });
+        if (m > other) { other = m; otherCrop = c; }
+      });
       var preds = list.map(function (e) {
         return { slug: e.slug, index: e.index, confidence: probs[e.index] / total };
       }).sort(function (a, b) { return b.confidence - a.confidence; });
@@ -205,6 +211,9 @@
         valid: true,
         predictions: preds,
         uncertain: preds[0].confidence < 0.5,
+        cropMatch: total,                                // how sure the model is that this is a leaf of the chosen crop
+        notThisCrop: total < META.cropMatchLimit,        // e.g. a chart, a person, or another crop's leaf
+        otherCrop: other > 0.5 ? otherCrop : null,       // looks like the other crop -> suggest switching
         cam: { data: cam, w: W, h: H },
         ms: ms
       };

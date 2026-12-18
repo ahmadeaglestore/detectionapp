@@ -1,7 +1,7 @@
 /* AgriHealth AI – sw.js (service worker)
    Saves the whole app (pages, AI model, runtime) on the phone on the first visit,
    so the app and the AI work without internet afterwards. */
-const CACHE = "agrihealth-2adc6d4e6e";
+const CACHE = "agrihealth-16c49e54a1";
 const FILES = [
  "./",
  "404.html",

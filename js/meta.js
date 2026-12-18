@@ -16,6 +16,7 @@ window.AH_META = {
  "numClasses": 150,
  "features": 1280,
  "notLeafIndex": 80,
+ "cropMatchLimit": 0.2,
  "crops": {
   "mango": [
    {

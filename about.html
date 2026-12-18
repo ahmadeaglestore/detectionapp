@@ -59,7 +59,7 @@
       <div><b>CNN features</b>EfficientNet-B0 turns the image into 1,280 feature maps (8×8).</div>
       <div><b>Classify</b>Global average pooling + a linear layer give a score for each class.</div>
       <div><b>Calibrate</b>Scores ÷ temperature, then softmax → probabilities.</div>
-      <div><b>Check the photo</b>If “not a leaf” is above 50%, the app asks for a better photo.</div>
+      <div><b>Check the photo</b>If “not a leaf” is above 50%, or the leaf does not match the chosen crop (under 20%), the app asks for a better photo or suggests the right crop.</div>
       <div><b>Pick the answer</b>Only the chosen crop's classes are compared; top 3 are shown.</div>
       <div><b>Heatmap</b>Feature maps weighted by the winning class → Grad-CAM heatmap over the photo.</div>
     </div>
