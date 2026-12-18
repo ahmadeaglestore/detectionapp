@@ -1,12 +1,11 @@
 /* AgriHealth AI – sw.js (service worker)
-   Saves the whole app (pages, AI model, runtime) on the phone on the first visit,
-   so the app and the AI work without internet afterwards. */
-const CACHE = "agrihealth-16c49e54a1";
-const FILES = [
+   Makes the app installable and saves it on the phone so it works without internet.
+   Pages are saved straight away; the AI model is saved in the background. */
+const CACHE = "agrihealth-1f5d2a274a";
+const SHELL = [
  "./",
  "404.html",
  "about.html",
- "app/README.txt",
  "css/style.css",
  "detect.html",
  "diseases.html",
@@ -43,22 +42,27 @@ const FILES = [
  "images/icon-192.png",
  "images/icon-512.png",
  "images/icon-maskable-512.png",
+ "images/screen-home.png",
+ "images/screen-result.png",
+ "images/screen-wide.png",
  "index.html",
  "js/app.js",
  "js/data.js",
  "js/detect.js",
  "js/meta.js",
  "js/model.js",
+ "site.webmanifest"
+];
+const HEAVY = [
  "model/head.bin",
  "model/model.onnx",
- "site.webmanifest",
  "vendor/ort/ort-wasm-simd-threaded.mjs",
  "vendor/ort/ort-wasm-simd-threaded.wasm",
  "vendor/ort/ort.wasm.min.js"
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -67,26 +71,17 @@ self.addEventListener("activate", (e) => {
       .then((keys) => Promise.all(keys.filter((k) => k.startsWith("agrihealth-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+  // save the AI model for offline use, without slowing down the install
+  caches.open(CACHE).then((c) => Promise.all(HEAVY.map((f) => c.match(f).then((hit) => hit || c.add(f))))).catch(() => {});
 });
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== location.origin) {
-    // Google Fonts etc.: try network, fall back to cache
-    e.respondWith(fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy));
-      return res;
-    }).catch(() => caches.match(req)));
-    return;
-  }
-  // App files: cache first (fast + offline), then network
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match("./404.html")))
+    }).catch(() => (req.mode === "navigate" ? caches.match("./index.html") : Response.error())))
   );
 });

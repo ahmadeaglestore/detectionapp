@@ -2,7 +2,7 @@
   "name": "AgriHealth AI – Mango & Sugarcane Disease Checker",
   "short_name": "AgriHealth AI",
   "description": "Check mango and sugarcane leaves for disease with on-device AI. Works offline.",
-  "id": "./",
+  "id": "/detectionapp/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -32,6 +32,29 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "images/screen-home.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Home"
+    },
+    {
+      "src": "images/screen-result.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "AI result with heatmap"
+    },
+    {
+      "src": "images/screen-wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "AgriHealth AI"
     }
   ],
   "shortcuts": [

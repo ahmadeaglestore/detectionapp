@@ -118,31 +118,24 @@
 
   function showResult(r) {
     var html = "";
-    if (!r.valid) {
-      html =
-        '<div class="card"><div class="note red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>' +
-        "<p><strong>This does not look like a " + crop + " leaf.</strong> The AI found it " + pct(r.notLeaf) +
-        "% likely to be something else (a person, wall, ground…). Please take a clear photo of one leaf.</p></div></div>";
-      result.innerHTML = html;
-      result.classList.add("show");
-      return;
-    }
-    if (r.notThisCrop && !r.forced) {
+    if (!r.valid || r.notThisCrop) {
       var name = crop === "mango" ? "mango" : "sugarcane";
-      html = '<div class="card"><div class="note red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>';
-      if (r.otherCrop) {
-        html += "<p><strong>This looks like a " + r.otherCrop + " leaf, not " + name + ".</strong> Switch the crop to check it correctly.</p></div>";
-        html += '<div class="res-actions"><button class="btn btn-primary" type="button" id="btn-switch">Check as ' + r.otherCrop + '</button><button class="btn btn-ghost" type="button" id="btn-force">Show ' + name + " result anyway</button></div></div>";
+      html = '<div class="card wrong-pic"><div class="wrong-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></div>';
+      html += "<h2>This is the wrong picture</h2>";
+      if (r.valid && r.otherCrop) {
+        html += "<p>It looks like a <b>" + r.otherCrop + "</b> leaf, not " + name + ".</p>";
+        html += '<div class="res-actions"><button class="btn btn-primary" type="button" id="btn-switch">Check as ' + r.otherCrop + '</button><button class="btn btn-ghost" type="button" id="btn-again">Take another photo</button></div>';
       } else {
-        html += "<p><strong>This does not look like a " + name + " leaf.</strong> The AI is only " + pct(r.cropMatch) + "% sure it is one. Please take a clear, close photo of a single " + name + " leaf.</p></div>";
-        html += '<div class="res-actions"><button class="btn btn-primary" type="button" id="btn-again">Take another photo</button><button class="btn btn-ghost" type="button" id="btn-force">Show result anyway</button></div></div>';
+        html += "<p>Please take a clear, close photo of one <b>" + name + "</b> leaf.</p>";
+        html += '<div class="res-actions"><button class="btn btn-primary" type="button" id="btn-again">Take another photo</button></div>';
       }
+      html += "</div>";
       result.innerHTML = html;
       result.classList.add("show");
-      var sw = $("btn-switch"), fo = $("btn-force"), ag = $("btn-again");
+      var sw = $("btn-switch");
       if (sw) sw.addEventListener("click", function () { setCrop(r.otherCrop); });
-      if (fo) fo.addEventListener("click", function () { r.forced = true; showResult(r); });
-      if (ag) ag.addEventListener("click", function () { $("in-camera").click(); });
+      $("btn-again").addEventListener("click", function () { $("in-camera").click(); });
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
     var top = r.predictions[0], info = D[top.slug];
